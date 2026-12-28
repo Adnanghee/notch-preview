@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notch preview</title>
+<meta name="claude:search" content="A clickable preview of a notch for a Windows laptop. It stays hidden, slides out when the pointer touches the top centre of the screen, and peeks out for messages. A person tries music controls, a file shelf, messages with codes and the status of AI assistants. A black island over a dusk mountain desktop, similar to a phone's dynamic island.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--dim:#9a9aa2;--fill:#1c1c1f;--fill2:#2a2a2e;--spring:cubic-bezier(.22,1.18,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#20334a;color:#fff;font:14px/1.4 "Segoe UI Variable Text","Segoe UI",-apple-system,system-ui,sans-serif;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px;flex:none}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#wall{position:fixed;inset:0;width:100%;height:100%;stroke:none}
+</style>
+</head>
+<body>
+<svg id="wall" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#1c3553"/><stop offset=".55" stop-color="#c9776b"/><stop offset=".8" stop-color="#f3b98a"/></linearGradient><linearGradient id="a" x2="0" y2="1"><stop stop-color="#8d5a6b"/><stop offset="1" stop-color="#c98478"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#4a3a56"/><stop offset="1" stop-color="#7c5466"/></linearGradient><linearGradient id="c" x2="0" y2="1"><stop stop-color="#1b2538"/><stop offset="1" stop-color="#0e1524"/></linearGradient></defs>
+  <path fill="url(#s)" d="M0 0h1200v800H0z"/><circle cx="812" cy="452" r="46" fill="#ffe3b8"/>
+  <path fill="url(#a)" d="M0 560C120 500 190 430 290 440s130 90 230 70 150-120 260-100 160 110 250 90 120-60 170-70v370H0z"/>
+  <path fill="url(#b)" d="M0 640c110-20 170-110 280-100s140 110 260 100 170-90 290-80 190 90 370 40v200H0z"/>
+  <path fill="url(#c)" d="M0 730c160-60 260-50 400-10s260 40 420-10 280-40 380 0v90H0z"/>
+</svg>
+
+<style>
+#edge{position:fixed;top:0;left:50%;width:min(320px,70vw);height:14px;transform:translateX(-50%);z-index:4}
+#notch{position:fixed;top:0;left:50%;z-index:5;width:180px;height:0;transform:translate(-50%,-14px);background:#000;border-radius:0 0 20px 20px;transition:width .5s var(--spring),height .5s var(--spring),transform .4s var(--spring),border-radius .4s,box-shadow .4s;box-shadow:0 0 0 rgba(0,0,0,0)}
+#notch.peek,#notch.open{transform:translate(-50%,0)}#notch.open{border-radius:0 0 30px 30px;box-shadow:0 22px 60px -12px rgba(0,0,0,.65)}
+/* the small inward curves that make it look cut into the screen */
+#notch::before,#notch::after{content:"";position:absolute;top:0;width:12px;height:12px;background:radial-gradient(circle at 0 100%,transparent 11.500px,#000 12px)}#notch::before{right:100%;}#notch::after{left:100%;transform:scaleX(-1)}
+#clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+#peek,#full{position:absolute;top:0;left:50%;transform:translateX(-50%);transition:opacity .18s,filter .25s;opacity:0;pointer-events:none;filter:blur(6px)}
+.peek #peek,.open #full{opacity:1;pointer-events:auto;filter:none;transition-delay:.1s}
+#peek{display:flex;align-items:center;gap:12px;height:46px;padding:0 16px;width:max-content;max-width:92vw}
+#peek b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#peek small{font-size:13px;color:var(--dim);white-space:nowrap}
+#peek button{background:#fff;color:#000;font-weight:600;border-radius:14px;padding:0 13px;height:28px}
+#full{width:min(560px,96vw);padding:12px 18px 18px}
+nav{display:flex;align-items:center;gap:4px;margin-bottom:12px}nav span{flex:1;text-align:right;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+nav button{display:flex;gap:7px;align-items:center;height:32px;padding:0 11px;border-radius:16px;color:var(--dim)}nav button em{display:none;font-style:normal;font-weight:600}nav button:hover{color:#fff}
+nav [aria-pressed=true]{background:var(--fill2);color:#fff}nav [aria-pressed=true] em{display:inline}
+.bars{display:flex;gap:2.5px;align-items:center;height:16px}.bars i{width:3px;height:100%;border-radius:2px;background:#ff9d6c;transform:scaleY(.25);animation:b .9s ease-in-out infinite alternate}.bars i:nth-child(2){animation-delay:-.5s}.bars i:nth-child(3){animation-delay:-.25s}.bars i:nth-child(4){animation-delay:-.7s}.off .bars i{animation-play-state:paused}@keyframes b{to{transform:scaleY(1)}}
+.dot{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center}
+.ok{background:#32d06a;color:#03280f}.ask{background:#ffb340;color:#3a2200}.dot svg{width:13px;height:13px;stroke-width:2.600}
+.run{border:2.500px solid #3a3a40;border-top-color:#fff;animation:r .9s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+<div id="edge"></div>
+<div id="notch" role="region" aria-label="Notch"><div id="clip">
+  <div id="peek" role="status"></div>
+  <div id="full">
+    <nav id="tabs"></nav>
+
+    <style>
+    .art{border-radius:14px;flex:none;display:block;stroke:none}
+    #now{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:20px}
+    #song{display:flex;gap:16px;align-items:center}#song>div{flex:1}
+    #song h3,.row b{font-size:15px;font-weight:600;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#song p,.row small{margin:0;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #line{height:16px;display:flex;align-items:center;cursor:pointer;margin-top:6px}#line i{display:block;width:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p),#3a3a40 var(--p));transition:height .15s}#line:hover i{height:7px}
+    #keys{display:flex;gap:8px;align-items:center;margin-top:2px}#keys button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}#keys button:hover{background:var(--fill2)}#keys svg{fill:currentColor;stroke-width:1.200}
+    #side{display:grid;gap:8px;align-content:start}
+    .tile{background:var(--fill);border-radius:14px;padding:10px 12px;text-align:left}.tile small{display:block;font-size:13px;color:var(--dim)}.tile b{font-weight:600}
+    #timer div{display:flex;gap:5px;margin-top:6px}#timer button{flex:1;height:28px;border-radius:14px;background:var(--fill2)}#timer button:hover{background:#3b3b41}#left{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+    .list{display:grid;gap:6px}
+    .row{display:flex;gap:12px;align-items:center;background:var(--fill);border-radius:15px;padding:9px 10px 9px 14px;min-height:54px}.row>div:not(.dot):not(.badge){flex:1}
+    .row button,.act{background:var(--fill2);border-radius:15px;height:30px;padding:0 13px;flex:none}.row button:hover,.act:hover{background:#3b3b41}.row button.hot{background:#fff;color:#000;font-weight:600}
+    .badge{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-weight:600}
+    #files{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px}
+    .file{width:92px;flex:none;text-align:center;font-size:13px;position:relative;cursor:grab}.file .pg{height:66px;border-radius:12px;display:grid;place-items:center;font-weight:600;font-size:13px;margin-bottom:5px}.file div:last-of-type{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .file button{position:absolute;top:-2px;right:-2px;width:24px;height:24px;border-radius:50%;background:#48484e;line-height:1;opacity:0}.file:hover button,.file button:focus-visible{opacity:1}
+    #zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.zone{border:1.500px dashed #3f3f45;border-radius:14px;padding:11px 8px;text-align:center;color:var(--dim)}.zone b{display:block;color:#fff;font-weight:600}.zone.over{border-color:#ff9d6c;background:#2b1c14}
+    .none{color:var(--dim);text-align:center;margin:0;padding:22px 10px}
+    @media(max-width:560px){#now{grid-template-columns:minmax(0,1fr);gap:12px}#side{grid-template-columns:1fr 1fr}nav button{padding:0 9px}nav span{display:none}}
+    </style>
+    <section id="page"></section>
+  </div>
+</div></div>
+
+<style>
+#try{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2;width:min(660px,94vw);text-align:center}
+#try p{margin:0 0 12px;font-size:16px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#try div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#try button{background:rgba(14,18,30,.78);border:1px solid rgba(255,255,255,.18);border-radius:22px;min-height:44px;padding:0 18px}#try button:hover{background:rgba(40,46,64,.9)}
+#try small{display:block;margin-top:12px;font-size:13px;color:#d5d9e4}
+</style>
+<div id="try"><p>Move your pointer to the top centre of this screen, or let something happen:</p>
+  <div><button data-e="song">Song changes</button><button data-e="ai">AI finishes</button><button data-e="ask">AI needs you</button><button data-e="code">Message with a code</button><button data-e="meet">Meeting soon</button><button data-e="file">Drag in a file</button></div>
+  <small>Preview with sample content. You can also drop a real file on the notch; it stays on this page.</small></div>
+
+<script>
+{
+const $ = id => document.getElementById(id), notch = $('notch');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const P = { now: 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z', shelf: 'M4 13l2.500-7h11L20 13v5H4zM4 13h5l1 2h4l1-2h5', inbox: 'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4', ai: 'M12 3.500l2 6.500 6.500 2-6.500 2-2 6.500-2-6.500-6.500-2 6.500-2z', prev: 'M19 6v12l-9-6zM6 6v12', next: 'M5 6v12l9-6zM18 6v12', play: 'M7 5v14l12-7z', pause: 'M8 6v12M16 6v12', ok: 'M5 12.500l4.500 4.500L19 7.500', ask: 'M12 5v9M12 18.500v.01' };
+const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', P[n]); if (n === 'pause') p.setAttribute('stroke-width', '4'); s.append(p); return s; };
+const button = (text, act, cls) => { const b = el('button', cls, text); b.onclick = act; return b; };
+
+/* sample content */
+const songs = [['Night Ferry', 'Low Harbor', 214, ['#26415f', '#ff9d6c', '#ffd9a8']], ['Paper Lanterns', 'Mira Vale', 187, ['#5b2140', '#f2637e', '#ffd0a6']], ['Slow Orbit', 'The Quiet Engine', 251, ['#12403f', '#53c1a5', '#e9f5c9']]];
+let song = 0, playing = true, at = 72, end = 0, tab = 'now', open = false, held = 0;
+let files = [['Plan 2027.pdf', '#d2493f'], ['Team photo.jpg', '#3d7fd6'], ['Budget.xlsx', '#2c8a55']];
+let inbox = [{ app: 'W', c: '#25a35a', who: 'WhatsApp, Asha', text: 'Can you send the plan by 5?', go: 'Reply' }, { app: 'D', c: '#5a63d8', who: 'Delivery', text: 'Your parcel arrives today, 2 to 4 pm', go: 'Track' }];
+let ais = [{ n: 'Claude', t: 'Building the clipboard panel', s: 'run', m: 6 }, { n: 'ChatGPT', t: 'Trip plan for Jaipur', s: 'ok', m: 2 }, { n: 'Local model', t: 'Sorting 240 photos', s: 'run', m: 18 }];
+const word = { run: 'Working', ok: 'Done', ask: 'Needs you' };
+
+function art(size) {
+  const [a, b, c] = songs[song][3], box = el('div'); box.innerHTML = `<svg class="art" viewBox="0 0 100 100" style="width:${size}px;height:${size}px;border-radius:${size / 5}px"><path fill="${a}" d="M0 0h100v100H0z"/><circle cx="${40 + song * 12}" cy="44" r="25" fill="${b}"/><path fill="${c}" d="M0 68c20-12 36 8 56 0s28-10 44-4v36H0z"/><path fill="${a}" d="M0 82c26-10 40 6 62-1s26-5 38-1v20H0z"/></svg>`; return box.firstChild;
+}
+const state = s => { const d = el('span', 'dot ' + s); if (s !== 'run') d.append(icon(s)); return d; };
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+/* pages */
+const pages = {
+  now() {
+    const g = el('div'), s = el('div'), d = el('div'), line = el('div'), keys = el('div'), side = el('div'); g.id = 'now'; s.id = 'song'; line.id = 'line'; keys.id = 'keys'; side.id = 'side'; g.className = playing ? '' : 'off';
+    line.append(el('i')); line.onclick = e => { const r = line.getBoundingClientRect(); at = (e.clientX - r.left) / r.width * songs[song][2]; tick(); };
+    for (const [n, label, f] of [['prev', 'Previous', () => skip(-1)], [playing ? 'pause' : 'play', playing ? 'Pause' : 'Play', () => { playing = !playing; draw(); }], ['next', 'Next', () => skip(1)]]) { const b = button('', f); b.setAttribute('aria-label', label); b.append(icon(n)); keys.append(b); }
+    const wave = el('span', 'bars'); wave.append(el('i'), el('i'), el('i'), el('i')); wave.style.marginLeft = '8px'; keys.append(wave);
+    d.append(el('h3', '', songs[song][0]), el('p', '', songs[song][1]), line, keys); s.append(art(104), d);
+    const next = el('div', 'tile'); next.append(el('small', '', 'Next, in 12 min'), el('b', '', 'Design review'));
+    const t = el('div', 'tile'); t.id = 'timer'; t.append(el('small', '', end ? 'Focus' : 'Focus timer')); const r = el('div');
+    if (end) { t.append(Object.assign(el('span'), { id: 'left' })); r.append(button('Stop', () => { end = 0; draw(); })); } else for (const m of [5, 15, 25]) r.append(button(String(m), () => { end = Date.now() + m * 6e4; draw(); })); t.append(r);
+    side.append(next, t); g.append(s, side); return [g];
+  },
+  shelf() {
+    const row = el('div'), z = el('div'); row.id = 'files'; z.id = 'zones';
+    if (!files.length) row.append(el('p', 'none', 'Drop files here and they wait for you.'));
+    files.forEach(([n, c], k) => { const f = el('div', 'file'), p = el('div', 'pg', n.split('.').pop().toUpperCase().slice(0, 4)), x = button('×', () => { files.splice(k, 1); draw(); }); p.style.background = c; x.setAttribute('aria-label', 'Remove ' + n); f.title = n; f.append(p, el('div', '', n), x); row.append(f); });
+    for (const [a, b] of [['Hold', 'Keep it here'], ['Zip', 'Pack together'], ['Shrink', 'Smaller photos']]) { const q = el('div', 'zone'); q.dataset.zone = a; q.append(el('b', '', a), b); z.append(q); }
+    return [row, z];
+  },
+  inbox() {
+    const l = el('div', 'list'); if (!inbox.length) l.append(el('p', 'none', 'All quiet.'));
+    inbox.slice(0, 4).forEach(m => { const r = el('div', 'row'), b = el('div', 'badge', m.app), d = el('div'); b.style.background = m.c; d.append(el('b', '', m.text), el('small', '', m.who)); d.children[0].style.display = 'block'; d.children[1].style.display = 'block'; r.append(b, d, button(m.go, () => { inbox = inbox.filter(x => x !== m); draw(); say([el('b', '', m.done || 'Opened')], 1400); }, m.hot ? 'hot' : '')); l.append(r); });
+    return [l];
+  },
+  ai() {
+    const l = el('div', 'list');
+    ais.forEach(a => { const r = el('div', 'row'), d = el('div'), t = el('b', '', a.t), s = el('small', '', `${a.n}, ${word[a.s].toLowerCase()}${a.s === 'run' ? ` for ${a.m} min` : a.s === 'ok' ? ` ${a.m} min ago` : ''}`); t.style.display = s.style.display = 'block'; d.append(t, s); r.append(state(a.s), d, button(a.s === 'ask' ? 'Answer' : 'Open', () => { if (a.s === 'ask') { a.s = 'run'; a.m = 1; } draw(); }, a.s === 'ask' ? 'hot' : '')); l.append(r); });
+    return [l];
+  }
+};
+const names = { now: 'Now', shelf: 'Shelf', inbox: 'Messages', ai: 'AI' };
+function draw() {
+  $('tabs').replaceChildren(...Object.keys(names).map(k => { const b = button('', () => { tab = k; draw(); }); b.append(icon(k), el('em', '', names[k])); b.setAttribute('aria-label', names[k]); b.setAttribute('aria-pressed', k === tab); return b; }), el('span', '', new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
+  $('page').replaceChildren(...pages[tab]()); tick(); if (open) fit();
+}
+function fit() { const f = $('full'); notch.style.width = f.offsetWidth + 'px'; notch.style.height = f.offsetHeight + 'px'; }
+function tick() { const i = document.querySelector('#line i'); if (i) i.style.setProperty('--p', at / songs[song][2] * 100 + '%'); const l = $('left'); if (l) l.textContent = mmss(Math.max(0, (end - Date.now()) / 1000)); }
+function skip(n) { song = (song + n + songs.length) % songs.length; at = 0; playing = true; draw(); }
+setInterval(() => { if (playing && ++at > songs[song][2]) { skip(1); if (!open) events.song(true); } if (end && Date.now() > end) { end = 0; draw(); say([state('ok'), el('b', '', 'Focus time is over')], 4000); } tick(); }, 1000);
+
+/* hidden, peeking, open */
+let closeT, peekT;
+function show(t) { clearTimeout(closeT); clearTimeout(peekT); if (t) tab = t; if (open && !t) return; open = true; notch.classList.remove('peek'); notch.classList.add('open'); draw(); }
+function hide() { open = false; notch.classList.remove('open', 'peek'); notch.style.height = '0px'; notch.style.width = '180px'; }
+function later(ms = 380) { clearTimeout(closeT); closeT = setTimeout(hide, ms); }
+function say(nodes, ms = 3600, to) {
+  if (open) return; const p = $('peek'); p.replaceChildren(...nodes); p.onclick = e => { if (!e.target.closest('button')) show(to); };
+  notch.classList.add('peek'); notch.style.width = Math.min(p.offsetWidth, innerWidth * .94) + 'px'; notch.style.height = '46px'; clearTimeout(peekT); peekT = setTimeout(() => { if (!open) hide(); }, ms);
+}
+const mouse = f => e => { if (e.pointerType === 'mouse') f(); };
+$('edge').onpointerenter = mouse(() => show()); $('edge').onclick = () => show();
+notch.onpointerenter = mouse(() => { clearTimeout(closeT); clearTimeout(peekT); }); notch.onpointerleave = mouse(() => { if (!held) later(open ? 380 : 900); });
+addEventListener('pointerdown', e => { if (open && !notch.contains(e.target) && e.target !== $('edge')) hide(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+addEventListener('resize', () => { if (open) fit(); });
+
+/* files */
+const tint = ['#8a5bd0', '#c9802c', '#3d7fd6', '#2c8a55'];
+addEventListener('dragover', e => { e.preventDefault(); held = 1; clearTimeout(closeT); if (!open || tab !== 'shelf') show('shelf'); document.querySelectorAll('.zone').forEach(z => z.classList.toggle('over', z.contains(e.target))); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) { held = 0; later(); } });
+addEventListener('drop', e => { e.preventDefault(); held = 0; const z = e.target.closest?.('.zone')?.dataset.zone, got = [...e.dataTransfer.files].map((f, n) => [f.name, tint[n % 4]]); if (got.length) files = z === 'Zip' ? [['Packed.zip', '#c9802c'], ...files] : [...got, ...files]; draw(); later(2500); });
+
+/* things that happen */
+const events = {
+  song(auto) { if (!auto) skip(1); const w = el('span', 'bars'), t = el('b', '', songs[song][0]); w.append(el('i'), el('i'), el('i'), el('i')); say([art(28), t, el('small', '', songs[song][1]), w], 3200, 'now'); },
+  ai() { ais[0] = { ...ais[0], s: 'ok', m: 1 }; say([state('ok'), el('b', '', 'Claude is done'), el('small', '', 'Clipboard panel')], 4200, 'ai'); },
+  ask() { ais[0] = { ...ais[0], s: 'ask' }; say([state('ask'), el('b', '', 'Claude has a question'), button('See it', () => show('ai'))], 5200, 'ai'); },
+  code() { const m = { app: 'B', c: '#3d7fd6', who: 'Bank', text: 'Your code is 482 913', go: 'Copy', hot: true, done: 'Code copied' }; inbox = [m, ...inbox.filter(x => x.app !== 'B')]; say([el('b', '', '482 913'), el('small', '', 'Code from Bank'), button('Copy', () => { inbox = inbox.filter(x => x !== m); say([state('ok'), el('b', '', 'Code copied')], 1500); })], 6000, 'inbox'); },
+  meet() { say([el('b', '', 'Design review'), el('small', '', 'in 5 min'), button('Join', () => say([state('ok'), el('b', '', 'Opening the call')], 1500))], 6000, 'now'); },
+  file() { held = 0; show('shelf'); const z = document.querySelector('.zone'); setTimeout(() => z.classList.add('over'), 500); setTimeout(() => { files = [['Invoice 118.pdf', '#8a5bd0'], ...files.filter(f => f[0] !== 'Invoice 118.pdf')]; if (open) draw(); }, 1300); later(4200); }
+};
+$('try').onclick = e => { const k = e.target.dataset.e; if (k) { hide(); setTimeout(events[k], 260); } };
+draw(); hide(); setTimeout(() => events.song(true), 900);
+}
+</script>
+</body>
+</html>
